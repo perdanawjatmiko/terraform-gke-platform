@@ -1,0 +1,74 @@
+project_id   = "your-gcp-project-id"
+name_prefix  = "company"
+environment  = "production"
+region       = "asia-southeast2"
+zones        = ["asia-southeast2-a", "asia-southeast2-b", "asia-southeast2-c"]
+cluster_name = "company-prod-gke"
+network_name = "company-prod-vpc"
+subnet_name  = "company-prod-gke-subnet"
+
+labels = {
+  managed_by  = "terraform"
+  team        = "platform"
+  cost_center = "shared"
+}
+
+node_pools = {
+  system = {
+    workload     = "system"
+    machine_type = "e2-standard-4"
+    node_count   = 3
+    disk_size_gb = 100
+    autoscaling  = { enabled = false, min_node_count = 3, max_node_count = 3 }
+  }
+  app = {
+    workload     = "app"
+    machine_type = "c3-standard-8"
+    node_count   = 6
+    disk_size_gb = 100
+    autoscaling  = { enabled = true, min_node_count = 6, max_node_count = 24 }
+  }
+  api = {
+    workload     = "api"
+    machine_type = "c3-standard-16"
+    node_count   = 2
+    disk_size_gb = 100
+    autoscaling  = { enabled = true, min_node_count = 2, max_node_count = 10 }
+  }
+  search = {
+    workload     = "search"
+    machine_type = "c3-highmem-16"
+    node_count   = 3
+    disk_size_gb = 200
+    autoscaling  = { enabled = false, min_node_count = 3, max_node_count = 3 }
+    taints       = [{ key = "workload", value = "search", effect = "NO_SCHEDULE" }]
+  }
+  vector = {
+    workload     = "vector"
+    machine_type = "c3-highmem-8"
+    node_count   = 3
+    disk_size_gb = 200
+    autoscaling  = { enabled = false, min_node_count = 3, max_node_count = 3 }
+    taints       = [{ key = "workload", value = "vector", effect = "NO_SCHEDULE" }]
+  }
+}
+
+databases = {
+  lms    = { tier = "db-custom-16-65536", disk_size_gb = 1024, availability_type = "REGIONAL", databases = ["lms"], read_replica_enabled = false }
+  ebitda = { tier = "db-custom-32-131072", disk_size_gb = 2048, availability_type = "REGIONAL", databases = ["ebitda"], read_replica_enabled = true }
+  kms    = { tier = "db-custom-16-65536", disk_size_gb = 1024, availability_type = "REGIONAL", databases = ["kms"], read_replica_enabled = false }
+}
+
+redis = {
+  tier           = "STANDARD_HA"
+  memory_size_gb = 16
+}
+
+storage_buckets = {
+  lms_assets    = { name = "company-prod-lms-assets", location = "ASIA-SOUTHEAST2", storage_class = "STANDARD", versioning_enabled = true, force_destroy = false, retention_period_seconds = null, lifecycle_age_days = null, labels = { application = "lms" } }
+  kms_assets    = { name = "company-prod-kms-assets", location = "ASIA-SOUTHEAST2", storage_class = "STANDARD", versioning_enabled = true, force_destroy = false, retention_period_seconds = null, lifecycle_age_days = null, labels = { application = "kms" } }
+  ebitda_assets = { name = "company-prod-ebitda-assets", location = "ASIA-SOUTHEAST2", storage_class = "STANDARD", versioning_enabled = true, force_destroy = false, retention_period_seconds = null, lifecycle_age_days = null, labels = { application = "ebitda" } }
+  backup        = { name = "company-prod-backup", location = "ASIA-SOUTHEAST2", storage_class = "STANDARD", versioning_enabled = true, force_destroy = false, retention_period_seconds = 2592000, lifecycle_age_days = 365, labels = { application = "backup" } }
+}
+
+secret_ids = ["lms-db-password", "ebitda-db-password", "kms-db-password", "redis-password", "jwt-secret", "llm-api-key"]
