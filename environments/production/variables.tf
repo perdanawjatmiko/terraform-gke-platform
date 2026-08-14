@@ -78,7 +78,22 @@ variable "labels" {
 }
 variable "node_pools" {
   description = "Node pool definitions."
-  type        = map(any)
+  type = map(object({
+    workload     = string
+    machine_type = string
+    node_count   = number
+    disk_size_gb = number
+    autoscaling = object({
+      enabled        = bool
+      min_node_count = number
+      max_node_count = number
+    })
+    taints = optional(list(object({
+      key    = string
+      value  = string
+      effect = string
+    })), [])
+  }))
 }
 variable "databases" {
   description = "Cloud SQL definitions."

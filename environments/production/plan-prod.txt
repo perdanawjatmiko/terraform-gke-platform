@@ -1,0 +1,2341 @@
+data.google_client_config.default: Reading...
+data.google_client_config.default: Read complete after 0s [id=projects/portal-kdmp/regions/asia-southeast2/zones/]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # google_service_account_iam_member.workload_identity["ebitda"] will be created
+  + resource "google_service_account_iam_member" "workload_identity" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:portal-kdmp.svc.id.goog[ebitda/ebitda]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # google_service_account_iam_member.workload_identity["kms"] will be created
+  + resource "google_service_account_iam_member" "workload_identity" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:portal-kdmp.svc.id.goog[kms/kms]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # google_service_account_iam_member.workload_identity["lms"] will be created
+  + resource "google_service_account_iam_member" "workload_identity" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:portal-kdmp.svc.id.goog[lms/lms]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # module.artifact_registry.google_artifact_registry_repository.this will be created
+  + resource "google_artifact_registry_repository" "this" {
+      + create_time      = (known after apply)
+      + description      = "Private Docker images for GKE applications."
+      + effective_labels = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + format           = "DOCKER"
+      + id               = (known after apply)
+      + labels           = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location         = "asia-southeast2"
+      + mode             = "STANDARD_REPOSITORY"
+      + name             = (known after apply)
+      + project          = "portal-kdmp"
+      + repository_id    = "company-docker"
+      + terraform_labels = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + update_time      = (known after apply)
+
+      + vulnerability_scanning_config (known after apply)
+    }
+
+  # module.artifact_registry.google_artifact_registry_repository_iam_member.members["cicd_writer"] will be created
+  + resource "google_artifact_registry_repository_iam_member" "members" {
+      + etag       = (known after apply)
+      + id         = (known after apply)
+      + location   = "asia-southeast2"
+      + member     = "serviceAccount:apn-production-cicd@portal-kdmp.iam.gserviceaccount.com"
+      + project    = "portal-kdmp"
+      + repository = (known after apply)
+      + role       = "roles/artifactregistry.writer"
+    }
+
+  # module.cloud_armor.google_compute_security_policy.this will be created
+  + resource "google_compute_security_policy" "this" {
+      + description = "Baseline Cloud Armor policy for GKE ingress and Gateway backends."
+      + fingerprint = (known after apply)
+      + id          = (known after apply)
+      + name        = "apn-production-armor"
+      + project     = "portal-kdmp"
+      + self_link   = (known after apply)
+      + type        = (known after apply)
+
+      + advanced_options_config (known after apply)
+
+      + rule {
+          + action      = "allow"
+          + description = "Default allow. Application-specific deny and rate limits are configured separately."
+          + preview     = (known after apply)
+          + priority    = 2147483647
+
+          + match {
+              + versioned_expr = "SRC_IPS_V1"
+
+              + config {
+                  + src_ip_ranges = [
+                      + "*",
+                    ]
+                }
+            }
+        }
+      + rule {
+          + action      = "deny(403)"
+          + description = "Block baseline SQL injection attacks"
+          + preview     = (known after apply)
+          + priority    = 1010
+
+          + match {
+                # (1 unchanged attribute hidden)
+
+              + expr {
+                  + expression = "evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})"
+                }
+            }
+        }
+      + rule {
+          + action      = "deny(403)"
+          + description = "Block baseline XSS attacks"
+          + preview     = (known after apply)
+          + priority    = 1000
+
+          + match {
+                # (1 unchanged attribute hidden)
+
+              + expr {
+                  + expression = "evaluatePreconfiguredWaf('xss-v33-stable', {'sensitivity': 1})"
+                }
+            }
+        }
+    }
+
+  # module.cloud_sql["ebitda"].google_sql_database.databases["ebitda"] will be created
+  + resource "google_sql_database" "databases" {
+      + charset         = (known after apply)
+      + collation       = (known after apply)
+      + deletion_policy = "DELETE"
+      + id              = (known after apply)
+      + instance        = "apn-production-ebitda-db"
+      + name            = "ebitda"
+      + project         = "portal-kdmp"
+      + self_link       = (known after apply)
+    }
+
+  # module.cloud_sql["ebitda"].google_sql_database_instance.primary will be created
+  + resource "google_sql_database_instance" "primary" {
+      + available_maintenance_versions = (known after apply)
+      + connection_name                = (known after apply)
+      + database_version               = "POSTGRES_16"
+      + deletion_protection            = true
+      + dns_name                       = (known after apply)
+      + dns_names                      = (known after apply)
+      + encryption_key_name            = (known after apply)
+      + first_ip_address               = (known after apply)
+      + id                             = (known after apply)
+      + instance_type                  = (known after apply)
+      + ip_address                     = (known after apply)
+      + maintenance_version            = (known after apply)
+      + master_instance_name           = (known after apply)
+      + name                           = "apn-production-ebitda-db"
+      + node_count                     = (known after apply)
+      + private_ip_address             = (known after apply)
+      + project                        = "portal-kdmp"
+      + psc_service_attachment_link    = (known after apply)
+      + public_ip_address              = (known after apply)
+      + region                         = "asia-southeast2"
+      + replica_names                  = (known after apply)
+      + self_link                      = (known after apply)
+      + server_ca_cert                 = (sensitive value)
+      + service_account_email_address  = (known after apply)
+
+      + replica_configuration (known after apply)
+
+      + replication_cluster (known after apply)
+
+      + settings {
+          + activation_policy           = "ALWAYS"
+          + availability_type           = "REGIONAL"
+          + connector_enforcement       = (known after apply)
+          + disk_autoresize             = true
+          + disk_autoresize_limit       = 0
+          + disk_size                   = 2048
+          + disk_type                   = "PD_SSD"
+          + edition                     = "ENTERPRISE"
+          + effective_availability_type = (known after apply)
+          + pricing_plan                = "PER_USE"
+          + tier                        = "db-custom-32-131072"
+          + user_labels                 = {
+              + "application" = "ebitda"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + version                     = (known after apply)
+
+          + backup_configuration {
+              + enabled                        = true
+              + point_in_time_recovery_enabled = true
+              + start_time                     = "18:00"
+              + transaction_log_retention_days = 7
+
+              + backup_retention_settings {
+                  + retained_backups = 14
+                  + retention_unit   = "COUNT"
+                }
+            }
+
+          + connection_pool_config (known after apply)
+
+          + data_cache_config (known after apply)
+
+          + insights_config {
+              + query_insights_enabled  = true
+              + query_plans_per_minute  = (known after apply)
+              + query_string_length     = 1024
+              + record_application_tags = true
+              + record_client_address   = false
+            }
+
+          + ip_configuration {
+              + ipv4_enabled    = false
+              + private_network = (known after apply)
+              + server_ca_mode  = (known after apply)
+              + ssl_mode        = (known after apply)
+            }
+
+          + location_preference (known after apply)
+
+          + maintenance_window {
+              + day          = 7
+              + hour         = 18
+              + update_track = "stable"
+            }
+        }
+    }
+
+  # module.cloud_sql["ebitda"].google_sql_database_instance.replica[0] will be created
+  + resource "google_sql_database_instance" "replica" {
+      + available_maintenance_versions = (known after apply)
+      + connection_name                = (known after apply)
+      + database_version               = "POSTGRES_16"
+      + deletion_protection            = true
+      + dns_name                       = (known after apply)
+      + dns_names                      = (known after apply)
+      + encryption_key_name            = (known after apply)
+      + first_ip_address               = (known after apply)
+      + id                             = (known after apply)
+      + instance_type                  = (known after apply)
+      + ip_address                     = (known after apply)
+      + maintenance_version            = (known after apply)
+      + master_instance_name           = "apn-production-ebitda-db"
+      + name                           = "apn-production-ebitda-db-replica"
+      + node_count                     = (known after apply)
+      + private_ip_address             = (known after apply)
+      + project                        = "portal-kdmp"
+      + psc_service_attachment_link    = (known after apply)
+      + public_ip_address              = (known after apply)
+      + region                         = "asia-southeast2"
+      + replica_names                  = (known after apply)
+      + self_link                      = (known after apply)
+      + server_ca_cert                 = (sensitive value)
+      + service_account_email_address  = (known after apply)
+
+      + replica_configuration {
+          + failover_target = false
+        }
+
+      + replication_cluster (known after apply)
+
+      + settings {
+          + activation_policy           = "ALWAYS"
+          + availability_type           = "ZONAL"
+          + connector_enforcement       = (known after apply)
+          + disk_autoresize             = true
+          + disk_autoresize_limit       = 0
+          + disk_size                   = (known after apply)
+          + disk_type                   = (known after apply)
+          + edition                     = (known after apply)
+          + effective_availability_type = (known after apply)
+          + pricing_plan                = "PER_USE"
+          + tier                        = "db-custom-32-131072"
+          + user_labels                 = {
+              + "application" = "ebitda"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + version                     = (known after apply)
+
+          + backup_configuration (known after apply)
+
+          + connection_pool_config (known after apply)
+
+          + data_cache_config (known after apply)
+
+          + insights_config (known after apply)
+
+          + ip_configuration {
+              + ipv4_enabled    = false
+              + private_network = (known after apply)
+              + server_ca_mode  = (known after apply)
+              + ssl_mode        = (known after apply)
+            }
+
+          + location_preference (known after apply)
+        }
+    }
+
+  # module.cloud_sql["kms"].google_sql_database.databases["kms"] will be created
+  + resource "google_sql_database" "databases" {
+      + charset         = (known after apply)
+      + collation       = (known after apply)
+      + deletion_policy = "DELETE"
+      + id              = (known after apply)
+      + instance        = "apn-production-kms-db"
+      + name            = "kms"
+      + project         = "portal-kdmp"
+      + self_link       = (known after apply)
+    }
+
+  # module.cloud_sql["kms"].google_sql_database_instance.primary will be created
+  + resource "google_sql_database_instance" "primary" {
+      + available_maintenance_versions = (known after apply)
+      + connection_name                = (known after apply)
+      + database_version               = "POSTGRES_16"
+      + deletion_protection            = true
+      + dns_name                       = (known after apply)
+      + dns_names                      = (known after apply)
+      + encryption_key_name            = (known after apply)
+      + first_ip_address               = (known after apply)
+      + id                             = (known after apply)
+      + instance_type                  = (known after apply)
+      + ip_address                     = (known after apply)
+      + maintenance_version            = (known after apply)
+      + master_instance_name           = (known after apply)
+      + name                           = "apn-production-kms-db"
+      + node_count                     = (known after apply)
+      + private_ip_address             = (known after apply)
+      + project                        = "portal-kdmp"
+      + psc_service_attachment_link    = (known after apply)
+      + public_ip_address              = (known after apply)
+      + region                         = "asia-southeast2"
+      + replica_names                  = (known after apply)
+      + self_link                      = (known after apply)
+      + server_ca_cert                 = (sensitive value)
+      + service_account_email_address  = (known after apply)
+
+      + replica_configuration (known after apply)
+
+      + replication_cluster (known after apply)
+
+      + settings {
+          + activation_policy           = "ALWAYS"
+          + availability_type           = "REGIONAL"
+          + connector_enforcement       = (known after apply)
+          + disk_autoresize             = true
+          + disk_autoresize_limit       = 0
+          + disk_size                   = 1024
+          + disk_type                   = "PD_SSD"
+          + edition                     = "ENTERPRISE"
+          + effective_availability_type = (known after apply)
+          + pricing_plan                = "PER_USE"
+          + tier                        = "db-custom-16-65536"
+          + user_labels                 = {
+              + "application" = "kms"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + version                     = (known after apply)
+
+          + backup_configuration {
+              + enabled                        = true
+              + point_in_time_recovery_enabled = true
+              + start_time                     = "18:00"
+              + transaction_log_retention_days = 7
+
+              + backup_retention_settings {
+                  + retained_backups = 14
+                  + retention_unit   = "COUNT"
+                }
+            }
+
+          + connection_pool_config (known after apply)
+
+          + data_cache_config (known after apply)
+
+          + insights_config {
+              + query_insights_enabled  = true
+              + query_plans_per_minute  = (known after apply)
+              + query_string_length     = 1024
+              + record_application_tags = true
+              + record_client_address   = false
+            }
+
+          + ip_configuration {
+              + ipv4_enabled    = false
+              + private_network = (known after apply)
+              + server_ca_mode  = (known after apply)
+              + ssl_mode        = (known after apply)
+            }
+
+          + location_preference (known after apply)
+
+          + maintenance_window {
+              + day          = 7
+              + hour         = 18
+              + update_track = "stable"
+            }
+        }
+    }
+
+  # module.cloud_sql["lms"].google_sql_database.databases["lms"] will be created
+  + resource "google_sql_database" "databases" {
+      + charset         = (known after apply)
+      + collation       = (known after apply)
+      + deletion_policy = "DELETE"
+      + id              = (known after apply)
+      + instance        = "apn-production-lms-db"
+      + name            = "lms"
+      + project         = "portal-kdmp"
+      + self_link       = (known after apply)
+    }
+
+  # module.cloud_sql["lms"].google_sql_database_instance.primary will be created
+  + resource "google_sql_database_instance" "primary" {
+      + available_maintenance_versions = (known after apply)
+      + connection_name                = (known after apply)
+      + database_version               = "POSTGRES_16"
+      + deletion_protection            = true
+      + dns_name                       = (known after apply)
+      + dns_names                      = (known after apply)
+      + encryption_key_name            = (known after apply)
+      + first_ip_address               = (known after apply)
+      + id                             = (known after apply)
+      + instance_type                  = (known after apply)
+      + ip_address                     = (known after apply)
+      + maintenance_version            = (known after apply)
+      + master_instance_name           = (known after apply)
+      + name                           = "apn-production-lms-db"
+      + node_count                     = (known after apply)
+      + private_ip_address             = (known after apply)
+      + project                        = "portal-kdmp"
+      + psc_service_attachment_link    = (known after apply)
+      + public_ip_address              = (known after apply)
+      + region                         = "asia-southeast2"
+      + replica_names                  = (known after apply)
+      + self_link                      = (known after apply)
+      + server_ca_cert                 = (sensitive value)
+      + service_account_email_address  = (known after apply)
+
+      + replica_configuration (known after apply)
+
+      + replication_cluster (known after apply)
+
+      + settings {
+          + activation_policy           = "ALWAYS"
+          + availability_type           = "REGIONAL"
+          + connector_enforcement       = (known after apply)
+          + disk_autoresize             = true
+          + disk_autoresize_limit       = 0
+          + disk_size                   = 1024
+          + disk_type                   = "PD_SSD"
+          + edition                     = "ENTERPRISE"
+          + effective_availability_type = (known after apply)
+          + pricing_plan                = "PER_USE"
+          + tier                        = "db-custom-16-65536"
+          + user_labels                 = {
+              + "application" = "lms"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + version                     = (known after apply)
+
+          + backup_configuration {
+              + enabled                        = true
+              + point_in_time_recovery_enabled = true
+              + start_time                     = "18:00"
+              + transaction_log_retention_days = 7
+
+              + backup_retention_settings {
+                  + retained_backups = 14
+                  + retention_unit   = "COUNT"
+                }
+            }
+
+          + connection_pool_config (known after apply)
+
+          + data_cache_config (known after apply)
+
+          + insights_config {
+              + query_insights_enabled  = true
+              + query_plans_per_minute  = (known after apply)
+              + query_string_length     = 1024
+              + record_application_tags = true
+              + record_client_address   = false
+            }
+
+          + ip_configuration {
+              + ipv4_enabled    = false
+              + private_network = (known after apply)
+              + server_ca_mode  = (known after apply)
+              + ssl_mode        = (known after apply)
+            }
+
+          + location_preference (known after apply)
+
+          + maintenance_window {
+              + day          = 7
+              + hour         = 18
+              + update_track = "stable"
+            }
+        }
+    }
+
+  # module.gke.google_container_cluster.this will be created
+  + resource "google_container_cluster" "this" {
+      + cluster_ipv4_cidr                        = (known after apply)
+      + datapath_provider                        = "ADVANCED_DATAPATH"
+      + default_max_pods_per_node                = (known after apply)
+      + deletion_protection                      = true
+      + disable_l4_lb_firewall_reconciliation    = false
+      + effective_labels                         = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + enable_cilium_clusterwide_network_policy = false
+      + enable_fqdn_network_policy               = false
+      + enable_intranode_visibility              = (known after apply)
+      + enable_kubernetes_alpha                  = false
+      + enable_l4_ilb_subsetting                 = false
+      + enable_legacy_abac                       = false
+      + enable_multi_networking                  = false
+      + enable_shielded_nodes                    = true
+      + enable_tpu                               = (known after apply)
+      + endpoint                                 = (known after apply)
+      + id                                       = (known after apply)
+      + initial_node_count                       = 1
+      + label_fingerprint                        = (known after apply)
+      + location                                 = "asia-southeast2"
+      + logging_service                          = (known after apply)
+      + master_version                           = (known after apply)
+      + monitoring_service                       = (known after apply)
+      + name                                     = "apn-prod-gke"
+      + network                                  = (known after apply)
+      + networking_mode                          = "VPC_NATIVE"
+      + node_locations                           = [
+          + "asia-southeast2-a",
+          + "asia-southeast2-b",
+          + "asia-southeast2-c",
+        ]
+      + node_version                             = (known after apply)
+      + operation                                = (known after apply)
+      + private_ipv6_google_access               = (known after apply)
+      + project                                  = "portal-kdmp"
+      + remove_default_node_pool                 = true
+      + self_link                                = (known after apply)
+      + services_ipv4_cidr                       = (known after apply)
+      + subnetwork                               = (known after apply)
+      + terraform_labels                         = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + tpu_ipv4_cidr_block                      = (known after apply)
+
+      + addons_config (known after apply)
+
+      + anonymous_authentication_config (known after apply)
+
+      + authenticator_groups_config (known after apply)
+
+      + binary_authorization {
+          + evaluation_mode = "DISABLED"
+        }
+
+      + cluster_autoscaling (known after apply)
+
+      + cluster_telemetry (known after apply)
+
+      + confidential_nodes (known after apply)
+
+      + control_plane_endpoints_config (known after apply)
+
+      + cost_management_config (known after apply)
+
+      + database_encryption (known after apply)
+
+      + default_snat_status (known after apply)
+
+      + enterprise_config (known after apply)
+
+      + gateway_api_config (known after apply)
+
+      + gke_auto_upgrade_config (known after apply)
+
+      + identity_service_config (known after apply)
+
+      + ip_allocation_policy {
+          + cluster_ipv4_cidr_block       = (known after apply)
+          + cluster_secondary_range_name  = "pods"
+          + services_ipv4_cidr_block      = (known after apply)
+          + services_secondary_range_name = "services"
+          + stack_type                    = "IPV4"
+
+          + pod_cidr_overprovision_config (known after apply)
+        }
+
+      + logging_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+              + "WORKLOADS",
+            ]
+        }
+
+      + maintenance_policy {
+          + recurring_window {
+              + end_time   = "2026-01-01T21:00:00Z"
+              + recurrence = "FREQ=WEEKLY;BYDAY=SA"
+              + start_time = "2026-01-01T17:00:00Z"
+            }
+        }
+
+      + master_auth (known after apply)
+
+      + master_authorized_networks_config {
+          + gcp_public_cidrs_access_enabled      = (known after apply)
+          + private_endpoint_enforcement_enabled = (known after apply)
+
+          + cidr_blocks {
+              + cidr_block   = "203.0.113.10/32"
+              + display_name = "replace-with-terraform-runner-public-ip"
+            }
+        }
+
+      + mesh_certificates (known after apply)
+
+      + monitoring_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+            ]
+
+          + advanced_datapath_observability_config (known after apply)
+
+          + managed_prometheus {
+              + enabled = true
+
+              + auto_monitoring_config (known after apply)
+            }
+        }
+
+      + node_config (known after apply)
+
+      + node_pool (known after apply)
+
+      + node_pool_auto_config (known after apply)
+
+      + node_pool_defaults (known after apply)
+
+      + notification_config (known after apply)
+
+      + pod_autoscaling (known after apply)
+
+      + private_cluster_config {
+          + enable_private_nodes   = true
+          + master_ipv4_cidr_block = "172.16.0.0/28"
+          + peering_name           = (known after apply)
+          + private_endpoint       = (known after apply)
+          + public_endpoint        = (known after apply)
+
+          + master_global_access_config (known after apply)
+        }
+
+      + protect_config (known after apply)
+
+      + rbac_binding_config (known after apply)
+
+      + release_channel {
+          + channel = "REGULAR"
+        }
+
+      + security_posture_config (known after apply)
+
+      + service_external_ips_config (known after apply)
+
+      + tpu_config (known after apply)
+
+      + vertical_pod_autoscaling (known after apply)
+
+      + workload_alts_config (known after apply)
+
+      + workload_identity_config {
+          + workload_pool = "portal-kdmp.svc.id.goog"
+        }
+    }
+
+  # module.iam.google_project_iam_member.project_roles["cicd-roles/artifactregistry.writer"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-cicd@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/artifactregistry.writer"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["cicd-roles/container.developer"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-cicd@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/container.developer"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["ebitda-roles/cloudsql.client"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-ebitda@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/cloudsql.client"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["ebitda-roles/secretmanager.secretAccessor"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-ebitda@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/secretmanager.secretAccessor"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["gke_nodes-roles/logging.logWriter"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/logging.logWriter"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["gke_nodes-roles/monitoring.metricWriter"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/monitoring.metricWriter"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["gke_nodes-roles/monitoring.viewer"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/monitoring.viewer"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["kms-roles/cloudsql.client"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/cloudsql.client"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["kms-roles/secretmanager.secretAccessor"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/secretmanager.secretAccessor"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["kms-roles/storage.objectUser"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/storage.objectUser"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["lms-roles/cloudsql.client"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-lms@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/cloudsql.client"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["lms-roles/secretmanager.secretAccessor"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-lms@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/secretmanager.secretAccessor"
+    }
+
+  # module.iam.google_project_iam_member.project_roles["monitoring-roles/monitoring.viewer"] will be created
+  + resource "google_project_iam_member" "project_roles" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:apn-production-monitoring@portal-kdmp.iam.gserviceaccount.com"
+      + project = "portal-kdmp"
+      + role    = "roles/monitoring.viewer"
+    }
+
+  # module.iam.google_service_account.this["cicd"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-cicd"
+      + disabled     = false
+      + display_name = "CI/CD service account"
+      + email        = "apn-production-cicd@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-cicd@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.iam.google_service_account.this["ebitda"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-ebitda"
+      + disabled     = false
+      + display_name = "EBITDA Kubernetes workload service account"
+      + email        = "apn-production-ebitda@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-ebitda@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.iam.google_service_account.this["gke_nodes"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-gke-nodes"
+      + disabled     = false
+      + display_name = "GKE node service account"
+      + email        = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.iam.google_service_account.this["kms"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-kms"
+      + disabled     = false
+      + display_name = "KMS Kubernetes workload service account"
+      + email        = "apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.iam.google_service_account.this["lms"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-lms"
+      + disabled     = false
+      + display_name = "LMS Kubernetes workload service account"
+      + email        = "apn-production-lms@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-lms@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.iam.google_service_account.this["monitoring"] will be created
+  + resource "google_service_account" "this" {
+      + account_id   = "apn-production-monitoring"
+      + disabled     = false
+      + display_name = "Monitoring workload service account"
+      + email        = "apn-production-monitoring@portal-kdmp.iam.gserviceaccount.com"
+      + id           = (known after apply)
+      + member       = "serviceAccount:apn-production-monitoring@portal-kdmp.iam.gserviceaccount.com"
+      + name         = (known after apply)
+      + project      = "portal-kdmp"
+      + unique_id    = (known after apply)
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["ebitda"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "ebitda"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "application"
+            }
+          + name             = "ebitda"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["elasticsearch"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "elasticsearch"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "elasticsearch"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["kms"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "kms"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "application"
+            }
+          + name             = "kms"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["lms"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "lms"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "application"
+            }
+          + name             = "lms"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["minio"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "minio"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "minio"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["monitoring"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "monitoring"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "monitoring"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_namespace.this["qdrant"] will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "application" = "qdrant"
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed-by"  = "terraform"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "qdrant"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_service_account.workloads["ebitda"] will be created
+  + resource "kubernetes_service_account" "workloads" {
+      + automount_service_account_token = true
+      + default_secret_name             = (known after apply)
+      + id                              = (known after apply)
+
+      + metadata {
+          + annotations      = {
+              + "iam.gke.io/gcp-service-account" = "apn-production-ebitda@portal-kdmp.iam.gserviceaccount.com"
+            }
+          + generation       = (known after apply)
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "ebitda"
+          + namespace        = "ebitda"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_service_account.workloads["kms"] will be created
+  + resource "kubernetes_service_account" "workloads" {
+      + automount_service_account_token = true
+      + default_secret_name             = (known after apply)
+      + id                              = (known after apply)
+
+      + metadata {
+          + annotations      = {
+              + "iam.gke.io/gcp-service-account" = "apn-production-kms@portal-kdmp.iam.gserviceaccount.com"
+            }
+          + generation       = (known after apply)
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "kms"
+          + namespace        = "kms"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.kubernetes_foundation.kubernetes_service_account.workloads["lms"] will be created
+  + resource "kubernetes_service_account" "workloads" {
+      + automount_service_account_token = true
+      + default_secret_name             = (known after apply)
+      + id                              = (known after apply)
+
+      + metadata {
+          + annotations      = {
+              + "iam.gke.io/gcp-service-account" = "apn-production-lms@portal-kdmp.iam.gserviceaccount.com"
+            }
+          + generation       = (known after apply)
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+            }
+          + name             = "lms"
+          + namespace        = "lms"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.network.google_compute_global_address.private_services will be created
+  + resource "google_compute_global_address" "private_services" {
+      + address            = (known after apply)
+      + address_type       = "INTERNAL"
+      + creation_timestamp = (known after apply)
+      + effective_labels   = {
+          + "goog-terraform-provisioned" = "true"
+        }
+      + id                 = (known after apply)
+      + label_fingerprint  = (known after apply)
+      + name               = "apn-prod-vpc-private-services"
+      + network            = (known after apply)
+      + prefix_length      = 16
+      + project            = "portal-kdmp"
+      + purpose            = "VPC_PEERING"
+      + self_link          = (known after apply)
+      + terraform_labels   = {
+          + "goog-terraform-provisioned" = "true"
+        }
+    }
+
+  # module.network.google_compute_network.this will be created
+  + resource "google_compute_network" "this" {
+      + auto_create_subnetworks                   = false
+      + bgp_always_compare_med                    = (known after apply)
+      + bgp_best_path_selection_mode              = (known after apply)
+      + bgp_inter_region_cost                     = (known after apply)
+      + delete_default_routes_on_create           = false
+      + gateway_ipv4                              = (known after apply)
+      + id                                        = (known after apply)
+      + internal_ipv6_range                       = (known after apply)
+      + mtu                                       = (known after apply)
+      + name                                      = "apn-prod-vpc"
+      + network_firewall_policy_enforcement_order = "AFTER_CLASSIC_FIREWALL"
+      + network_id                                = (known after apply)
+      + numeric_id                                = (known after apply)
+      + project                                   = "portal-kdmp"
+      + routing_mode                              = "REGIONAL"
+      + self_link                                 = (known after apply)
+    }
+
+  # module.network.google_compute_router.this will be created
+  + resource "google_compute_router" "this" {
+      + creation_timestamp = (known after apply)
+      + id                 = (known after apply)
+      + name               = "apn-prod-vpc-router"
+      + network            = (known after apply)
+      + project            = "portal-kdmp"
+      + region             = "asia-southeast2"
+      + self_link          = (known after apply)
+    }
+
+  # module.network.google_compute_router_nat.this will be created
+  + resource "google_compute_router_nat" "this" {
+      + auto_network_tier                   = (known after apply)
+      + drain_nat_ips                       = (known after apply)
+      + enable_dynamic_port_allocation      = (known after apply)
+      + enable_endpoint_independent_mapping = (known after apply)
+      + endpoint_types                      = (known after apply)
+      + icmp_idle_timeout_sec               = 30
+      + id                                  = (known after apply)
+      + min_ports_per_vm                    = (known after apply)
+      + name                                = "apn-prod-vpc-nat"
+      + nat_ip_allocate_option              = "AUTO_ONLY"
+      + nat_ips                             = (known after apply)
+      + project                             = "portal-kdmp"
+      + region                              = "asia-southeast2"
+      + router                              = "apn-prod-vpc-router"
+      + source_subnetwork_ip_ranges_to_nat  = "LIST_OF_SUBNETWORKS"
+      + tcp_established_idle_timeout_sec    = 1200
+      + tcp_time_wait_timeout_sec           = 120
+      + tcp_transitory_idle_timeout_sec     = 30
+      + type                                = "PUBLIC"
+      + udp_idle_timeout_sec                = 30
+
+      + subnetwork {
+          + name                     = (known after apply)
+          + secondary_ip_range_names = [
+              + "pods",
+              + "services",
+            ]
+          + source_ip_ranges_to_nat  = [
+              + "LIST_OF_SECONDARY_IP_RANGES",
+              + "PRIMARY_IP_RANGE",
+            ]
+        }
+    }
+
+  # module.network.google_compute_subnetwork.gke will be created
+  + resource "google_compute_subnetwork" "gke" {
+      + creation_timestamp         = (known after apply)
+      + enable_flow_logs           = (known after apply)
+      + external_ipv6_prefix       = (known after apply)
+      + fingerprint                = (known after apply)
+      + gateway_address            = (known after apply)
+      + id                         = (known after apply)
+      + internal_ipv6_prefix       = (known after apply)
+      + ip_cidr_range              = "10.10.0.0/16"
+      + ipv6_cidr_range            = (known after apply)
+      + ipv6_gce_endpoint          = (known after apply)
+      + name                       = "apn-prod-gke-subnet"
+      + network                    = (known after apply)
+      + private_ip_google_access   = true
+      + private_ipv6_google_access = (known after apply)
+      + project                    = "portal-kdmp"
+      + purpose                    = (known after apply)
+      + region                     = "asia-southeast2"
+      + self_link                  = (known after apply)
+      + stack_type                 = (known after apply)
+      + state                      = (known after apply)
+      + subnetwork_id              = (known after apply)
+
+      + secondary_ip_range {
+          + ip_cidr_range = "10.20.0.0/16"
+          + range_name    = "pods"
+        }
+      + secondary_ip_range {
+          + ip_cidr_range = "10.30.0.0/20"
+          + range_name    = "services"
+        }
+    }
+
+  # module.network.google_service_networking_connection.private_services will be created
+  + resource "google_service_networking_connection" "private_services" {
+      + id                      = (known after apply)
+      + network                 = (known after apply)
+      + peering                 = (known after apply)
+      + reserved_peering_ranges = [
+          + "apn-prod-vpc-private-services",
+        ]
+      + service                 = "servicenetworking.googleapis.com"
+    }
+
+  # module.node_pools["api"].google_container_node_pool.this will be created
+  + resource "google_container_node_pool" "this" {
+      + cluster                     = "apn-prod-gke"
+      + id                          = (known after apply)
+      + initial_node_count          = (known after apply)
+      + instance_group_urls         = (known after apply)
+      + location                    = "asia-southeast2"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "api"
+      + name_prefix                 = (known after apply)
+      + node_count                  = (known after apply)
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "portal-kdmp"
+      + version                     = (known after apply)
+
+      + autoscaling {
+          + location_policy = (known after apply)
+          + max_node_count  = 10
+          + min_node_count  = 2
+        }
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb     = 100
+          + disk_type        = "pd-balanced"
+          + effective_taints = (known after apply)
+          + image_type       = "COS_CONTAINERD"
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+              + "workload"    = "api"
+            }
+          + local_ssd_count  = (known after apply)
+          + logging_variant  = (known after apply)
+          + machine_type     = "c3-standard-16"
+          + metadata         = (known after apply)
+          + min_cpu_platform = (known after apply)
+          + oauth_scopes     = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible      = false
+          + service_account  = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+          + spot             = false
+          + tags             = []
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.node_pools["app"].google_container_node_pool.this will be created
+  + resource "google_container_node_pool" "this" {
+      + cluster                     = "apn-prod-gke"
+      + id                          = (known after apply)
+      + initial_node_count          = (known after apply)
+      + instance_group_urls         = (known after apply)
+      + location                    = "asia-southeast2"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "app"
+      + name_prefix                 = (known after apply)
+      + node_count                  = (known after apply)
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "portal-kdmp"
+      + version                     = (known after apply)
+
+      + autoscaling {
+          + location_policy = (known after apply)
+          + max_node_count  = 24
+          + min_node_count  = 6
+        }
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb     = 100
+          + disk_type        = "pd-balanced"
+          + effective_taints = (known after apply)
+          + image_type       = "COS_CONTAINERD"
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+              + "workload"    = "app"
+            }
+          + local_ssd_count  = (known after apply)
+          + logging_variant  = (known after apply)
+          + machine_type     = "c3-standard-8"
+          + metadata         = (known after apply)
+          + min_cpu_platform = (known after apply)
+          + oauth_scopes     = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible      = false
+          + service_account  = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+          + spot             = false
+          + tags             = []
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.node_pools["search"].google_container_node_pool.this will be created
+  + resource "google_container_node_pool" "this" {
+      + cluster                     = "apn-prod-gke"
+      + id                          = (known after apply)
+      + initial_node_count          = (known after apply)
+      + instance_group_urls         = (known after apply)
+      + location                    = "asia-southeast2"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "search"
+      + name_prefix                 = (known after apply)
+      + node_count                  = 3
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "portal-kdmp"
+      + version                     = (known after apply)
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb     = 200
+          + disk_type        = "pd-balanced"
+          + effective_taints = (known after apply)
+          + image_type       = "COS_CONTAINERD"
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+              + "workload"    = "search"
+            }
+          + local_ssd_count  = (known after apply)
+          + logging_variant  = (known after apply)
+          + machine_type     = "c3-highmem-16"
+          + metadata         = (known after apply)
+          + min_cpu_platform = (known after apply)
+          + oauth_scopes     = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible      = false
+          + service_account  = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+          + spot             = false
+          + tags             = []
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + taint {
+              + effect = "NO_SCHEDULE"
+              + key    = "workload"
+              + value  = "search"
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.node_pools["system"].google_container_node_pool.this will be created
+  + resource "google_container_node_pool" "this" {
+      + cluster                     = "apn-prod-gke"
+      + id                          = (known after apply)
+      + initial_node_count          = (known after apply)
+      + instance_group_urls         = (known after apply)
+      + location                    = "asia-southeast2"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "system"
+      + name_prefix                 = (known after apply)
+      + node_count                  = 3
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "portal-kdmp"
+      + version                     = (known after apply)
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb     = 100
+          + disk_type        = "pd-balanced"
+          + effective_taints = (known after apply)
+          + image_type       = "COS_CONTAINERD"
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+              + "workload"    = "system"
+            }
+          + local_ssd_count  = (known after apply)
+          + logging_variant  = (known after apply)
+          + machine_type     = "e2-standard-4"
+          + metadata         = (known after apply)
+          + min_cpu_platform = (known after apply)
+          + oauth_scopes     = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible      = false
+          + service_account  = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+          + spot             = false
+          + tags             = []
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.node_pools["vector"].google_container_node_pool.this will be created
+  + resource "google_container_node_pool" "this" {
+      + cluster                     = "apn-prod-gke"
+      + id                          = (known after apply)
+      + initial_node_count          = (known after apply)
+      + instance_group_urls         = (known after apply)
+      + location                    = "asia-southeast2"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "vector"
+      + name_prefix                 = (known after apply)
+      + node_count                  = 3
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "portal-kdmp"
+      + version                     = (known after apply)
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb     = 200
+          + disk_type        = "pd-balanced"
+          + effective_taints = (known after apply)
+          + image_type       = "COS_CONTAINERD"
+          + labels           = {
+              + "cost_center" = "shared"
+              + "environment" = "production"
+              + "managed_by"  = "terraform"
+              + "team"        = "platform"
+              + "workload"    = "vector"
+            }
+          + local_ssd_count  = (known after apply)
+          + logging_variant  = (known after apply)
+          + machine_type     = "c3-highmem-8"
+          + metadata         = (known after apply)
+          + min_cpu_platform = (known after apply)
+          + oauth_scopes     = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible      = false
+          + service_account  = "apn-production-gke-nodes@portal-kdmp.iam.gserviceaccount.com"
+          + spot             = false
+          + tags             = []
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + taint {
+              + effect = "NO_SCHEDULE"
+              + key    = "workload"
+              + value  = "vector"
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.project_services.google_project_service.services["artifactregistry.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "artifactregistry.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["cloudresourcemanager.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "cloudresourcemanager.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["compute.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "compute.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["container.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "container.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["iam.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "iam.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["logging.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "logging.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["monitoring.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "monitoring.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["redis.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "redis.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["secretmanager.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "secretmanager.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["servicenetworking.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "servicenetworking.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["sqladmin.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "sqladmin.googleapis.com"
+    }
+
+  # module.project_services.google_project_service.services["storage.googleapis.com"] will be created
+  + resource "google_project_service" "services" {
+      + disable_dependent_services = false
+      + disable_on_destroy         = false
+      + id                         = (known after apply)
+      + project                    = "portal-kdmp"
+      + service                    = "storage.googleapis.com"
+    }
+
+  # module.redis.google_redis_instance.this will be created
+  + resource "google_redis_instance" "this" {
+      + alternative_location_id     = (known after apply)
+      + auth_enabled                = true
+      + auth_string                 = (sensitive value)
+      + authorized_network          = (known after apply)
+      + connect_mode                = "PRIVATE_SERVICE_ACCESS"
+      + create_time                 = (known after apply)
+      + current_location_id         = (known after apply)
+      + effective_labels            = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + effective_reserved_ip_range = (known after apply)
+      + host                        = (known after apply)
+      + id                          = (known after apply)
+      + labels                      = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location_id                 = (known after apply)
+      + maintenance_schedule        = (known after apply)
+      + maintenance_version         = (known after apply)
+      + memory_size_gb              = 16
+      + name                        = "apn-production-redis"
+      + nodes                       = (known after apply)
+      + persistence_iam_identity    = (known after apply)
+      + port                        = (known after apply)
+      + project                     = "portal-kdmp"
+      + read_endpoint               = (known after apply)
+      + read_endpoint_port          = (known after apply)
+      + read_replicas_mode          = (known after apply)
+      + redis_version               = "REDIS_7_0"
+      + region                      = "asia-southeast2"
+      + replica_count               = (known after apply)
+      + reserved_ip_range           = (known after apply)
+      + secondary_ip_range          = (known after apply)
+      + server_ca_certs             = (known after apply)
+      + terraform_labels            = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + tier                        = "STANDARD_HA"
+      + transit_encryption_mode     = "SERVER_AUTHENTICATION"
+
+      + maintenance_policy {
+          + create_time = (known after apply)
+          + update_time = (known after apply)
+
+          + weekly_maintenance_window {
+              + day      = "SUNDAY"
+              + duration = (known after apply)
+
+              + start_time {
+                  + hours   = 19
+                  + minutes = 0
+                  + nanos   = 0
+                  + seconds = 0
+                }
+            }
+        }
+
+      + persistence_config (known after apply)
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["ebitda-db-password"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "ebitda-db-password"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["jwt-secret"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "jwt-secret"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["kms-db-password"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "kms-db-password"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["llm-api-key"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "llm-api-key"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["lms-db-password"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "lms-db-password"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.secret_manager.google_secret_manager_secret.this["redis-password"] will be created
+  + resource "google_secret_manager_secret" "this" {
+      + create_time           = (known after apply)
+      + deletion_protection   = false
+      + effective_annotations = (known after apply)
+      + effective_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + expire_time           = (known after apply)
+      + id                    = (known after apply)
+      + labels                = {
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + name                  = (known after apply)
+      + project               = "portal-kdmp"
+      + secret_id             = "redis-password"
+      + terraform_labels      = {
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+
+      + replication {
+          + auto {
+            }
+        }
+    }
+
+  # module.storage.google_storage_bucket.this["backup"] will be created
+  + resource "google_storage_bucket" "this" {
+      + effective_labels            = {
+          + "application"                = "backup"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + labels                      = {
+          + "application" = "backup"
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location                    = "ASIA-SOUTHEAST2"
+      + name                        = "apn-prod-backup"
+      + project                     = "portal-kdmp"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "application"                = "backup"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + lifecycle_rule {
+          + action {
+              + type          = "Delete"
+                # (1 unchanged attribute hidden)
+            }
+          + condition {
+              + age                    = 365
+              + matches_prefix         = []
+              + matches_storage_class  = []
+              + matches_suffix         = []
+              + with_state             = (known after apply)
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      + retention_policy {
+          + is_locked        = false
+          + retention_period = 2592000
+        }
+
+      + soft_delete_policy (known after apply)
+
+      + versioning {
+          + enabled = true
+        }
+
+      + website (known after apply)
+    }
+
+  # module.storage.google_storage_bucket.this["ebitda_assets"] will be created
+  + resource "google_storage_bucket" "this" {
+      + effective_labels            = {
+          + "application"                = "ebitda"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + labels                      = {
+          + "application" = "ebitda"
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location                    = "ASIA-SOUTHEAST2"
+      + name                        = "apn-prod-ebitda-assets"
+      + project                     = "portal-kdmp"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "application"                = "ebitda"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + soft_delete_policy (known after apply)
+
+      + versioning {
+          + enabled = true
+        }
+
+      + website (known after apply)
+    }
+
+  # module.storage.google_storage_bucket.this["kms_assets"] will be created
+  + resource "google_storage_bucket" "this" {
+      + effective_labels            = {
+          + "application"                = "kms"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + labels                      = {
+          + "application" = "kms"
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location                    = "ASIA-SOUTHEAST2"
+      + name                        = "apn-prod-kms-assets"
+      + project                     = "portal-kdmp"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "application"                = "kms"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + soft_delete_policy (known after apply)
+
+      + versioning {
+          + enabled = true
+        }
+
+      + website (known after apply)
+    }
+
+  # module.storage.google_storage_bucket.this["lms_assets"] will be created
+  + resource "google_storage_bucket" "this" {
+      + effective_labels            = {
+          + "application"                = "lms"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + labels                      = {
+          + "application" = "lms"
+          + "cost_center" = "shared"
+          + "environment" = "production"
+          + "managed_by"  = "terraform"
+          + "team"        = "platform"
+        }
+      + location                    = "ASIA-SOUTHEAST2"
+      + name                        = "apn-prod-lms-assets"
+      + project                     = "portal-kdmp"
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "application"                = "lms"
+          + "cost_center"                = "shared"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "team"                       = "platform"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + soft_delete_policy (known after apply)
+
+      + versioning {
+          + enabled = true
+        }
+
+      + website (known after apply)
+    }
+
+Plan: 77 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + artifact_registry_repository = (known after apply)
+  + cloud_armor_policy           = "apn-production-armor"
+  + cloud_sql_instance_names     = {
+      + ebitda = "apn-production-ebitda-db"
+      + kms    = "apn-production-kms-db"
+      + lms    = "apn-production-lms-db"
+    }
+  + gke_cluster_name             = "apn-prod-gke"
+  + node_pool_names              = {
+      + api    = "api"
+      + app    = "app"
+      + search = "search"
+      + system = "system"
+      + vector = "vector"
+    }
+  + project_id                   = "portal-kdmp"
+  + redis_instance_name          = "apn-production-redis"
+  + region                       = "asia-southeast2"
+  + storage_bucket_names         = {
+      + backup        = "apn-prod-backup"
+      + ebitda_assets = "apn-prod-ebitda-assets"
+      + kms_assets    = "apn-prod-kms-assets"
+      + lms_assets    = "apn-prod-lms-assets"
+    }
+  + subnet_name                  = "apn-prod-gke-subnet"
+  + vpc_name                     = "apn-prod-vpc"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

@@ -29,21 +29,21 @@ node_pools = {
   }
   app = {
     workload     = "app"
-    machine_type = "c3-standard-8"
+    machine_type = "e2-standard-8"
     node_count   = 6
     disk_size_gb = 100
     autoscaling  = { enabled = true, min_node_count = 6, max_node_count = 24 }
   }
   api = {
     workload     = "api"
-    machine_type = "c3-standard-16"
+    machine_type = "e2-standard-16"
     node_count   = 2
     disk_size_gb = 100
     autoscaling  = { enabled = true, min_node_count = 2, max_node_count = 10 }
   }
   search = {
     workload     = "search"
-    machine_type = "c3-highmem-16"
+    machine_type = "e2-highmem-16"
     node_count   = 3
     disk_size_gb = 200
     autoscaling  = { enabled = false, min_node_count = 3, max_node_count = 3 }
@@ -51,7 +51,7 @@ node_pools = {
   }
   vector = {
     workload     = "vector"
-    machine_type = "c3-highmem-8"
+    machine_type = "e2-highmem-8"
     node_count   = 3
     disk_size_gb = 200
     autoscaling  = { enabled = false, min_node_count = 3, max_node_count = 3 }
