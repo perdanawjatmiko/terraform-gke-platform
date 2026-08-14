@@ -106,15 +106,15 @@ variable "alert_policies" {
 variable "lms_domain" {
   description = "Future LMS domain."
   type        = string
-  default     = "lms.example.com"
+  default     = "lms.dev-agrinas.id"
 }
 variable "ebitda_domain" {
   description = "Future EBITDA domain."
   type        = string
-  default     = "ebitda.example.com"
+  default     = "ebitda.dev-agrinas.id"
 }
 variable "kms_domain" {
   description = "Future KMS domain."
   type        = string
-  default     = "kms.example.com"
+  default     = "kms.dev-agrinas.id"
 }
