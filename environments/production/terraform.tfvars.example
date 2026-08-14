@@ -6,6 +6,12 @@ zones        = ["asia-southeast2-a", "asia-southeast2-b", "asia-southeast2-c"]
 cluster_name = "company-prod-gke"
 network_name = "company-prod-vpc"
 subnet_name  = "company-prod-gke-subnet"
+master_authorized_networks = [
+  {
+    cidr_block   = "203.0.113.10/32"
+    display_name = "replace-with-terraform-runner-public-ip"
+  }
+]
 
 labels = {
   managed_by  = "terraform"

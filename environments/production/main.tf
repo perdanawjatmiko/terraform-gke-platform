@@ -14,6 +14,24 @@ provider "kubernetes" {
 }
 locals {
   labels = merge(var.labels, { environment = var.environment })
+
+  workload_identity_bindings = {
+    lms = {
+      google_service_account_key = "lms"
+      namespace                  = "lms"
+      kubernetes_service_account = "lms"
+    }
+    ebitda = {
+      google_service_account_key = "ebitda"
+      namespace                  = "ebitda"
+      kubernetes_service_account = "ebitda"
+    }
+    kms = {
+      google_service_account_key = "kms"
+      namespace                  = "kms"
+      kubernetes_service_account = "kms"
+    }
+  }
 }
 module "project_services" {
   source     = "../../modules/project-services"
@@ -49,6 +67,7 @@ module "gke" {
   release_channel              = var.release_channel
   deletion_protection          = var.deletion_protection
   master_ipv4_cidr_block       = var.master_ipv4_cidr_block
+  master_authorized_networks   = var.master_authorized_networks
   binary_authorization_enabled = false
   depends_on                   = [module.network, module.iam]
 }
@@ -69,6 +88,17 @@ module "node_pools" {
   labels                = local.labels
   taints                = lookup(each.value, "taints", [])
 }
+
+resource "google_service_account_iam_member" "workload_identity" {
+  for_each = local.workload_identity_bindings
+
+  service_account_id = module.iam.service_account_names[each.value.google_service_account_key]
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "serviceAccount:${var.project_id}.svc.id.goog[${each.value.namespace}/${each.value.kubernetes_service_account}]"
+
+  depends_on = [module.gke]
+}
+
 module "cloud_sql" {
   for_each = var.databases
   source   = "../../modules/cloud-sql"
@@ -147,5 +177,9 @@ module "kubernetes_foundation" {
     kms = { name = "kms", namespace = "kms", google_service_account_email = module.iam.service_account_emails.kms
     }
   }
-  depends_on = [module.node_pools]
+  depends_on = [
+    module.gke,
+    module.node_pools,
+    google_service_account_iam_member.workload_identity
+  ]
 }

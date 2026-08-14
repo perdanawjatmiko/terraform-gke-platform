@@ -53,6 +53,14 @@ variable "master_ipv4_cidr_block" {
   type        = string
   default     = "172.16.0.0/28"
 }
+variable "master_authorized_networks" {
+  description = "CIDRs allowed to access the public GKE control plane endpoint."
+  type = list(object({
+    cidr_block   = string
+    display_name = string
+  }))
+  default = []
+}
 variable "release_channel" {
   description = "GKE release channel."
   type        = string
