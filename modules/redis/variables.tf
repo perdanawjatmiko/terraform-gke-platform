@@ -14,6 +14,11 @@ variable "network_id" {
   description = "Authorized VPC network ID."
   type        = string
 }
+variable "private_services_dependency" {
+  description = "Private service connection dependency token."
+  type        = any
+  default     = null
+}
 variable "tier" {
   description = "Redis tier."
   type        = string

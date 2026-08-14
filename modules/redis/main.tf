@@ -23,4 +23,6 @@ resource "google_redis_instance" "this" {
       }
     }
   }
+
+  depends_on = [var.private_services_dependency]
 }

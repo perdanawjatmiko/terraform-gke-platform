@@ -88,14 +88,15 @@ module "cloud_sql" {
   labels                      = merge(local.labels, { application = each.key })
 }
 module "redis" {
-  source         = "../../modules/redis"
-  project_id     = var.project_id
-  region         = var.region
-  name           = "${var.name_prefix}-${var.environment}-redis"
-  network_id     = module.network.network_id
-  tier           = var.redis.tier
-  memory_size_gb = var.redis.memory_size_gb
-  labels         = local.labels
+  source                      = "../../modules/redis"
+  project_id                  = var.project_id
+  region                      = var.region
+  name                        = "${var.name_prefix}-${var.environment}-redis"
+  network_id                  = module.network.network_id
+  private_services_dependency = module.network.private_services_connection
+  tier                        = var.redis.tier
+  memory_size_gb              = var.redis.memory_size_gb
+  labels                      = local.labels
 }
 module "storage" {
   source     = "../../modules/storage"

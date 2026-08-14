@@ -69,6 +69,7 @@ resource "google_sql_database_instance" "replica" {
   }
   settings {
     tier            = var.replica_tier
+    edition         = var.edition
     disk_autoresize = true
     user_labels     = var.labels
     ip_configuration {
