@@ -1,6 +1,6 @@
 terraform {
   backend "gcs" {
-    bucket = "REPLACE_WITH_TERRAFORM_STATE_BUCKET"
+    bucket = "apn-gke-terraform-state-2026"
     prefix = "dev"
 
   }
