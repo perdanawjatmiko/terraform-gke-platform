@@ -67,6 +67,7 @@ module "gke" {
   release_channel              = var.release_channel
   deletion_protection          = var.deletion_protection
   master_ipv4_cidr_block       = var.master_ipv4_cidr_block
+  master_authorized_networks   = var.master_authorized_networks
   binary_authorization_enabled = false
   depends_on                   = [module.network, module.iam]
 }
