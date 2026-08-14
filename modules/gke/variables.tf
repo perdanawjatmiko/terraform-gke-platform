@@ -55,6 +55,16 @@ variable "binary_authorization_enabled" {
   type        = bool
   default     = false
 }
+variable "datapath_provider" {
+  description = "GKE datapath provider. ADVANCED_DATAPATH enables GKE Dataplane V2 and must not be combined with legacy network_policy."
+  type        = string
+  default     = "ADVANCED_DATAPATH"
+}
+variable "network_policy_enabled" {
+  description = "Enable legacy Calico network policy when not using ADVANCED_DATAPATH."
+  type        = bool
+  default     = true
+}
 variable "maintenance_start_time" {
   description = "Maintenance window start RFC3339."
   type        = string

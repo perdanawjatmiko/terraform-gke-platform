@@ -33,10 +33,3 @@ resource "google_project_iam_member" "project_roles" {
   role    = each.value.role
   member  = "serviceAccount:${google_service_account.this[each.value.account_key].email}"
 }
-resource "google_service_account_iam_member" "workload_identity" {
-  for_each = var.workload_identity_bindings
-
-  service_account_id = google_service_account.this[each.value.google_service_account_key].name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.project_id}.svc.id.goog[${each.value.namespace}/${each.value.kubernetes_service_account}]"
-}

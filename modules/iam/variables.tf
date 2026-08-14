@@ -23,31 +23,3 @@ variable "project_roles" {
 
   }
 }
-variable "workload_identity_bindings" {
-  description = "Workload Identity bindings keyed by logical name."
-  type = map(object({
-    google_service_account_key = string
-    namespace                  = string
-    kubernetes_service_account = string
-  }))
-  default = {
-    lms = {
-      google_service_account_key = "lms"
-      namespace                  = "lms"
-      kubernetes_service_account = "lms"
-
-    }
-    ebitda = {
-      google_service_account_key = "ebitda"
-      namespace                  = "ebitda"
-      kubernetes_service_account = "ebitda"
-
-    }
-    kms = {
-      google_service_account_key = "kms"
-      namespace                  = "kms"
-      kubernetes_service_account = "kms"
-
-    }
-  }
-}

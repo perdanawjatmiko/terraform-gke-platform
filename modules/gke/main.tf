@@ -12,7 +12,7 @@ resource "google_container_cluster" "this" {
   deletion_protection      = var.deletion_protection
   enable_shielded_nodes    = true
   networking_mode          = "VPC_NATIVE"
-  datapath_provider        = "ADVANCED_DATAPATH"
+  datapath_provider        = var.datapath_provider
 
   release_channel {
     channel = var.release_channel
@@ -62,9 +62,12 @@ resource "google_container_cluster" "this" {
 
     }
   }
-  network_policy {
-    enabled  = true
-    provider = "CALICO"
+  dynamic "network_policy" {
+    for_each = var.datapath_provider == "ADVANCED_DATAPATH" ? [] : [1]
+    content {
+      enabled  = var.network_policy_enabled
+      provider = "CALICO"
+    }
 
   }
   binary_authorization {

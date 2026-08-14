@@ -19,6 +19,16 @@ variable "tier" {
   description = "Primary instance tier."
   type        = string
 }
+variable "edition" {
+  description = "Cloud SQL edition. Use ENTERPRISE for db-custom-* tiers; ENTERPRISE_PLUS requires db-perf-optimized-* tiers."
+  type        = string
+  default     = "ENTERPRISE"
+
+  validation {
+    condition     = contains(["ENTERPRISE", "ENTERPRISE_PLUS"], var.edition)
+    error_message = "edition must be ENTERPRISE or ENTERPRISE_PLUS."
+  }
+}
 variable "replica_tier" {
   description = "Replica tier."
   type        = string
