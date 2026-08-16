@@ -140,6 +140,10 @@ module "artifact_registry" {
   region        = var.region
   repository_id = var.artifact_registry_repository_id
   labels        = local.labels
+  description   = "Production Docker images for LMS, KMS and EBITDA"
+  depends_on = [
+    module.project_services
+  ]
   iam_members = {
     cicd_writer = {
       role   = "roles/artifactregistry.writer"
@@ -147,6 +151,21 @@ module "artifact_registry" {
 
     }
   }
+}
+
+resource "google_artifact_registry_repository_iam_member" "gke_nodes_reader" {
+  project    = var.project_id
+  location   = var.region
+  repository = module.artifact_registry.repository_id
+
+  role = "roles/artifactregistry.reader"
+
+  member = "serviceAccount:${module.iam.service_account_emails["gke_nodes"]}"
+
+  depends_on = [
+    module.artifact_registry,
+    module.iam
+  ]
 }
 module "secret_manager" {
   source     = "../../modules/secret-manager"
