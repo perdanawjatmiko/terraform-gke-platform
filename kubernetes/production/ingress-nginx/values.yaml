@@ -1,0 +1,35 @@
+controller:
+  replicaCount: 2
+
+  nodeSelector:
+    workload: system
+
+  service:
+    type: LoadBalancer
+    externalTrafficPolicy: Local
+    annotations:
+      cloud.google.com/load-balancer-type: "External"
+
+  admissionWebhooks:
+    enabled: true
+
+  metrics:
+    enabled: true
+
+  config:
+    use-forwarded-headers: "true"
+    compute-full-forwarded-for: "true"
+    proxy-body-size: "32m"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  tolerations: []
+
+defaultBackend:
+  enabled: true

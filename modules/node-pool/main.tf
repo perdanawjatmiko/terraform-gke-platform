@@ -8,8 +8,8 @@ resource "google_container_node_pool" "this" {
   dynamic "autoscaling" {
     for_each = var.autoscaling.enabled ? [var.autoscaling] : []
     content {
-      min_node_count = autoscaling.value.min_node_count
-      max_node_count = autoscaling.value.max_node_count
+      total_min_node_count = autoscaling.value.min_node_count
+      total_max_node_count = autoscaling.value.max_node_count
 
     }
   }
